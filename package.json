@@ -1,0 +1,16 @@
+{
+  "name": "vendor-followup-app",
+  "version": "2.0.0",
+  "description": "Persian RTL Vendor Follow-up CRM for Android & iOS Web",
+  "scripts": {
+    "sync": "npx cap sync android",
+    "android": "npx cap open android"
+  },
+  "dependencies": {
+    "@capacitor/core": "^6.1.2"
+  },
+  "devDependencies": {
+    "@capacitor/android": "^6.1.2",
+    "@capacitor/cli": "^6.1.2"
+  }
+}

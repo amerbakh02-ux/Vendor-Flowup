@@ -1,0 +1,1337 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+<title>مدیریت پیگیری وندورها</title>
+<meta name="description" content="مدیریت هوشمند پیگیری فروش وندورها متصل به گوگل شیت — اندروید و آیفون">
+<meta name="theme-color" content="#c9154f">
+
+<!-- iOS Web App / PWA Meta Tags -->
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="پیگیری وندور">
+<link rel="apple-touch-icon" sizes="180x180" href="./assets/icons/apple-touch-icon.png">
+<link rel="manifest" href="./manifest.json">
+<link rel="icon" type="image/png" href="./assets/icons/icon-192.png">
+
+<style>
+/* Local Persian Font (Bundled Offline) */
+@font-face {
+  font-family: 'IRANSansX';
+  src: url('./assets/fonts/IRANSansX.woff2') format('woff2'),
+       url('./assets/fonts/Dastkhat-SemiBold.woff2') format('woff2');
+  font-weight: 400 700;
+  font-style: normal;
+  font-display: swap;
+}
+
+:root {
+  --bg: #f4f6fa;
+  --bg-glass: rgba(244, 246, 250, 0.84);
+  --surface: #ffffff;
+  --surface-2: #f8fafc;
+  --ink: #121c29;
+  --muted: #607083;
+  --line: #e2e8f0;
+  --accent: #c9154f;
+  --accent-2: #9e0e3d;
+  --accent-soft: rgba(201, 21, 79, 0.1);
+  --accent-ink: #ffffff;
+  --late: #d92d20; --late-bg: #fef2f2;
+  --today: #b45309; --today-bg: #fffbeb;
+  --soon: #0369a1; --soon-bg: #f0f9ff;
+  --ok: #15803d; --ok-bg: #f0fdf4;
+  --wa: #16a34a; --wa-bg: #dcfce7;
+  --shadow-sm: 0 1px 2px rgba(15, 23, 42, .05);
+  --shadow: 0 4px 16px rgba(15, 23, 42, .06), 0 1px 3px rgba(15, 23, 42, .04);
+  --shadow-lg: 0 18px 40px rgba(15, 23, 42, .16);
+  --radius: 16px;
+  --font: 'IRANSansX', Tahoma, 'Segoe UI', system-ui, sans-serif;
+  color-scheme: light;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0b111a;
+    --bg-glass: rgba(11, 17, 26, 0.84);
+    --surface: #141e2b;
+    --surface-2: #1a2636;
+    --ink: #eef3f8;
+    --muted: #93a4b8;
+    --line: #253447;
+    --accent: #ff4d88;
+    --accent-2: #d92d69;
+    --accent-soft: rgba(255, 77, 136, 0.14);
+    --accent-ink: #1a050c;
+    --late: #ff857c; --late-bg: rgba(217, 45, 32, .18);
+    --today: #fbbf24; --today-bg: rgba(245, 158, 11, .16);
+    --soon: #60a5fa; --soon-bg: rgba(59, 130, 246, .16);
+    --ok: #4ade80; --ok-bg: rgba(34, 197, 94, .16);
+    --wa: #4ade80; --wa-bg: rgba(34, 197, 94, .18);
+    --shadow-sm: none;
+    --shadow: 0 4px 18px rgba(0, 0, 0, .28);
+    --shadow-lg: 0 22px 50px rgba(0, 0, 0, .55);
+    color-scheme: dark;
+  }
+}
+
+:root[data-theme="dark"] {
+  --bg: #0b111a;
+  --bg-glass: rgba(11, 17, 26, 0.84);
+  --surface: #141e2b;
+  --surface-2: #1a2636;
+  --ink: #eef3f8;
+  --muted: #93a4b8;
+  --line: #253447;
+  --accent: #ff4d88;
+  --accent-2: #d92d69;
+  --accent-soft: rgba(255, 77, 136, 0.14);
+  --accent-ink: #1a050c;
+  --late: #ff857c; --late-bg: rgba(217, 45, 32, .18);
+  --today: #fbbf24; --today-bg: rgba(245, 158, 11, .16);
+  --soon: #60a5fa; --soon-bg: rgba(59, 130, 246, .16);
+  --ok: #4ade80; --ok-bg: rgba(34, 197, 94, .16);
+  --wa: #4ade80; --wa-bg: rgba(34, 197, 94, .18);
+  --shadow-sm: none;
+  --shadow: 0 4px 18px rgba(0, 0, 0, .28);
+  --shadow-lg: 0 22px 50px rgba(0, 0, 0, .55);
+  color-scheme: dark;
+}
+
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+html, body { margin: 0; padding: 0; }
+body {
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--font);
+  font-size: 14.5px;
+  line-height: 1.65;
+  padding-bottom: calc(90px + env(safe-area-inset-bottom));
+  -webkit-font-smoothing: antialiased;
+}
+h1, h2, h3 { margin: 0; text-wrap: balance; }
+button, input, select, textarea { font: inherit; color: inherit; }
+button { cursor: pointer; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+svg { display: block; flex-shrink: 0; }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
+
+/* Header */
+.top {
+  position: sticky; top: 0; z-index: 10;
+  background: var(--bg-glass);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border-bottom: 1px solid var(--line);
+  padding-top: env(safe-area-inset-top);
+}
+.top-in {
+  max-width: 780px; margin: 0 auto;
+  padding: 10px 14px;
+  display: flex; align-items: center; gap: 8px;
+}
+.brand { display: flex; align-items: center; gap: 9px; flex: 1; min-width: 0; }
+.brand-dot {
+  width: 34px; height: 34px; border-radius: 11px;
+  background: linear-gradient(135deg, var(--accent), var(--accent-2));
+  color: #fff; display: grid; place-items: center;
+  box-shadow: 0 4px 12px rgba(201, 21, 79, .28);
+}
+.brand-txt { min-width: 0; }
+.brand-txt h1 { font-size: 16.5px; font-weight: 700; line-height: 1.25; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.sync-pill {
+  display: inline-flex; align-items: center; gap: 5px;
+  font-size: 11.5px; color: var(--muted);
+}
+.sync-pill .dot {
+  width: 7px; height: 7px; border-radius: 50%; background: var(--ok);
+}
+.sync-pill.offline .dot { background: var(--today); }
+.sync-pill.err .dot { background: var(--late); }
+.sync-pill.pending .dot { background: var(--accent); animation: pulse 1.4s infinite; }
+
+.icon-btn {
+  border: 1px solid var(--line);
+  background: var(--surface);
+  border-radius: 12px;
+  width: 38px; height: 38px;
+  display: grid; place-items: center;
+  color: var(--ink);
+  box-shadow: var(--shadow-sm);
+  transition: transform .15s ease, background .15s ease;
+}
+.icon-btn:active { transform: scale(.93); }
+.icon-btn:disabled { opacity: .45; }
+.icon-btn.spin svg { animation: spin .9s linear infinite; }
+
+main { max-width: 780px; margin: 0 auto; padding: 14px 14px 20px; }
+.view { animation: fadeUp .22s ease; }
+
+/* Banners */
+.banner {
+  border-radius: 14px; padding: 11px 14px; margin-bottom: 12px;
+  font-size: 13.5px; display: flex; align-items: center; justify-content: space-between; gap: 10px;
+}
+.banner.err { background: var(--late-bg); color: var(--late); border: 1px solid rgba(217,45,32,.2); }
+.banner.info { background: var(--soon-bg); color: var(--soon); border: 1px solid rgba(3,105,161,.2); }
+.banner.warn { background: var(--today-bg); color: var(--today); border: 1px solid rgba(180,83,9,.2); }
+.banner-btn {
+  border: 0; background: currentColor; color: var(--surface);
+  border-radius: 9px; padding: 5px 11px; font-size: 12px; font-weight: 700; white-space: nowrap;
+}
+
+/* Bottom Navigation */
+.tabs {
+  position: fixed; bottom: 0; left: 0; right: 0; z-index: 12;
+  background: var(--bg-glass);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  border-top: 1px solid var(--line);
+  padding-bottom: env(safe-area-inset-bottom);
+}
+.tabs-in {
+  max-width: 780px; margin: 0 auto;
+  display: grid; grid-template-columns: repeat(4, 1fr);
+}
+.tab {
+  border: 0; background: none;
+  padding: 9px 4px 8px;
+  font-size: 12px; color: var(--muted);
+  display: flex; flex-direction: column; align-items: center; gap: 3px;
+  position: relative; transition: color .18s ease;
+}
+.tab[aria-selected="true"] { color: var(--accent); font-weight: 700; }
+.tab[aria-selected="true"]::before {
+  content: ""; position: absolute; top: 0; inset-inline: 28%;
+  height: 3px; border-radius: 0 0 4px 4px; background: var(--accent);
+}
+.tab .badge {
+  position: absolute; top: 5px; inset-inline-end: calc(50% - 22px);
+  min-width: 18px; height: 18px; padding: 0 5px;
+  border-radius: 99px; background: var(--late); color: #fff;
+  font-size: 10.5px; line-height: 18px; text-align: center; font-weight: 700;
+}
+
+/* KPI Tiles */
+.tiles { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 16px; }
+.tile {
+  background: var(--surface); border: 1px solid var(--line);
+  border-radius: var(--radius); padding: 12px 13px;
+  box-shadow: var(--shadow);
+  position: relative; overflow: hidden;
+}
+.tile::after {
+  content: ""; position: absolute; top: 0; inset-inline: 0; height: 3px; background: var(--line);
+}
+.tile.late::after { background: var(--late); }
+.tile.today::after { background: var(--today); }
+.tile.soon::after { background: var(--soon); }
+.tile.ok::after { background: var(--ok); }
+.tile b { display: block; font-size: 25px; line-height: 1.15; font-variant-numeric: tabular-nums; margin-bottom: 2px; }
+.tile span { font-size: 12px; color: var(--muted); }
+.tile.late b { color: var(--late); }
+.tile.today b { color: var(--today); }
+.tile.soon b { color: var(--soon); }
+.tile.ok b { color: var(--ok); }
+
+/* Sections & Cards */
+.sec { margin: 18px 0 9px; display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
+.sec h2 { font-size: 15px; font-weight: 700; }
+.sec small { color: var(--muted); font-size: 12px; }
+.cards { display: flex; flex-direction: column; gap: 10px; }
+
+.card {
+  width: 100%; text-align: start;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-inline-start-width: 4.5px;
+  border-radius: var(--radius);
+  padding: 12px 14px;
+  box-shadow: var(--shadow);
+  transition: transform .14s ease, box-shadow .18s ease, border-color .18s ease;
+  cursor: pointer;
+}
+.card:active { transform: scale(.985); }
+.card.late { border-inline-start-color: var(--late); }
+.card.today { border-inline-start-color: var(--today); }
+.card.soon { border-inline-start-color: var(--soon); }
+.card.closed { border-inline-start-color: var(--ok); opacity: .88; }
+.card.later, .card.none { border-inline-start-color: var(--line); }
+
+.card-top { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; }
+.card-name { font-weight: 700; font-size: 15px; color: var(--ink); }
+.card-meta { color: var(--muted); font-size: 12.5px; margin-top: 3px; }
+.card-act { font-size: 13px; margin-top: 5px; color: var(--ink); opacity: .9; }
+.card-foot {
+  display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  margin-top: 9px; padding-top: 8px; border-top: 1px dashed var(--line);
+}
+.quick-acts { display: flex; gap: 6px; }
+.qbtn {
+  display: inline-flex; align-items: center; gap: 4px;
+  border: 1px solid var(--line); background: var(--surface-2);
+  color: var(--ink); text-decoration: none;
+  border-radius: 10px; padding: 4px 10px; font-size: 12px; font-weight: 500;
+  transition: transform .12s ease;
+}
+.qbtn:active { transform: scale(.94); }
+.qbtn.call { color: var(--accent); background: var(--accent-soft); border-color: transparent; }
+.qbtn.wa { color: var(--wa); background: var(--wa-bg); border-color: transparent; }
+
+.when {
+  margin-inline-start: auto; font-size: 12px; font-weight: 600;
+  padding: 2px 9px; border-radius: 99px; white-space: nowrap;
+}
+.when.late { background: var(--late-bg); color: var(--late); }
+.when.today { background: var(--today-bg); color: var(--today); }
+.when.soon { background: var(--soon-bg); color: var(--soon); }
+.when.closed { background: var(--ok-bg); color: var(--ok); }
+.when.later, .when.none { background: var(--surface-2); color: var(--muted); }
+
+.pill {
+  font-size: 11.5px; padding: 1px 8px; border-radius: 99px;
+  border: 1px solid var(--line); color: var(--muted); white-space: nowrap;
+}
+.pill.p-force { background: var(--late-bg); color: var(--late); border-color: transparent; font-weight: 700; }
+.pill.p-mid { background: var(--today-bg); color: var(--today); border-color: transparent; }
+.pill.s-closed { background: var(--ok-bg); color: var(--ok); border-color: transparent; }
+
+.empty { color: var(--muted); padding: 26px 10px; text-align: center; font-size: 14px; }
+details.fold { margin-top: 14px; }
+details.fold > summary {
+  cursor: pointer; color: var(--muted); font-size: 13.5px;
+  padding: 8px 12px; background: var(--surface); border: 1px solid var(--line);
+  border-radius: 12px; list-style: none; display: flex; align-items: center; justify-content: space-between;
+}
+details.fold[open] > summary { margin-bottom: 10px; color: var(--ink); font-weight: 600; }
+
+/* Filters & Forms */
+.filters { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; margin-bottom: 10px; }
+.filters .search { grid-column: 1 / -1; }
+.field { display: flex; flex-direction: column; gap: 4px; }
+.field label { font-size: 12px; color: var(--muted); font-weight: 500; }
+input[type=text], input[type=search], input[type=date], input[type=tel], input[type=url], input[type=password], select, textarea {
+  width: 100%; border: 1px solid var(--line); background: var(--surface);
+  border-radius: 12px; padding: 9px 11px; min-height: 43px;
+  transition: border-color .16s ease, box-shadow .16s ease;
+}
+input:focus, select:focus, textarea:focus {
+  border-color: var(--accent); outline: none;
+  box-shadow: 0 0 0 3px var(--accent-soft);
+}
+textarea { min-height: 86px; resize: vertical; }
+.count { color: var(--muted); font-size: 12.5px; margin: 4px 0 10px; }
+.form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.form-grid .wide { grid-column: 1 / -1; }
+
+.btn {
+  border: 0; border-radius: 13px; padding: 11px 18px; width: 100%;
+  background: linear-gradient(135deg, var(--accent), var(--accent-2));
+  color: var(--accent-ink); font-weight: 700; min-height: 46px;
+  box-shadow: 0 6px 18px rgba(201, 21, 79, .24);
+  transition: transform .13s ease, opacity .15s ease;
+}
+.btn:active { transform: scale(.98); }
+.btn.ghost {
+  background: var(--surface); color: var(--ink);
+  border: 1px solid var(--line); box-shadow: none; font-weight: 500;
+}
+.btn:disabled { opacity: .5; box-shadow: none; }
+
+.chips { display: flex; gap: 7px; flex-wrap: wrap; margin-top: 4px; }
+.chip {
+  border: 1px solid var(--line); background: var(--surface);
+  border-radius: 99px; padding: 5px 13px; font-size: 12.5px;
+  transition: all .15s ease;
+}
+.chip[aria-pressed="true"] {
+  background: var(--accent); color: var(--accent-ink); border-color: var(--accent); font-weight: 600;
+}
+
+.check-row {
+  display: flex; align-items: center; gap: 8px;
+  background: var(--surface-2); border: 1px solid var(--line);
+  padding: 9px 12px; border-radius: 12px; font-size: 13px; cursor: pointer;
+}
+.check-row input { width: 18px; height: 18px; accent-color: var(--accent); margin: 0; }
+
+/* Stats Panels */
+.panel {
+  background: var(--surface); border: 1px solid var(--line);
+  border-radius: var(--radius); padding: 15px; box-shadow: var(--shadow);
+  margin-bottom: 12px;
+}
+.panel h2 { font-size: 15px; margin-bottom: 11px; }
+.bar { display: grid; grid-template-columns: 112px 1fr 34px; align-items: center; gap: 9px; font-size: 13px; margin: 7px 0; }
+.bar .track { background: var(--surface-2); border-radius: 99px; height: 10px; overflow: hidden; }
+.bar i {
+  display: block; height: 100%; border-radius: 99px;
+  background: linear-gradient(90deg, var(--accent), var(--accent-2));
+  min-width: 4px; transition: width .45s cubic-bezier(.22,1,.36,1);
+}
+.bar b { font-variant-numeric: tabular-nums; text-align: end; }
+.conv-box { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; font-size: 13.5px; }
+.conv-track { height: 12px; background: var(--surface-2); border-radius: 99px; overflow: hidden; }
+.conv-fill { height: 100%; background: linear-gradient(90deg, var(--ok), #22c55e); border-radius: 99px; transition: width .5s ease; }
+
+/* Bottom Sheet */
+.scrim {
+  position: fixed; inset: 0; background: rgba(7, 12, 20, .58);
+  backdrop-filter: blur(4px); z-index: 30;
+  display: flex; align-items: flex-end; justify-content: center;
+  animation: fadeIn .18s ease;
+}
+.sheet {
+  background: var(--bg); width: 100%; max-width: 780px;
+  max-height: 92dvh; overflow: auto;
+  border-radius: 24px 24px 0 0;
+  padding: 10px 16px calc(26px + env(safe-area-inset-bottom));
+  box-shadow: var(--shadow-lg);
+  animation: slideUp .26s cubic-bezier(.22, 1, .36, 1);
+}
+.sheet-handle {
+  width: 42px; height: 4.5px; border-radius: 99px;
+  background: var(--line); margin: 2px auto 12px;
+}
+.sheet-head { display: flex; align-items: flex-start; gap: 10px; margin-bottom: 10px; }
+.sheet-head h2 { font-size: 18px; flex: 1; }
+.kv { display: grid; grid-template-columns: 1fr 1fr; gap: 9px 14px; margin: 12px 0; }
+.kv div { min-width: 0; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 8px 11px; }
+.kv dt { font-size: 11.5px; color: var(--muted); }
+.kv dd { margin: 2px 0 0; overflow-wrap: anywhere; font-weight: 500; font-size: 13.5px; }
+.kv .wide { grid-column: 1 / -1; }
+.notes {
+  white-space: pre-wrap; background: var(--surface);
+  border: 1px solid var(--line); border-radius: 13px;
+  padding: 11px 13px; max-height: 210px; overflow: auto; font-size: 13.5px;
+}
+.action-bar { display: grid; grid-template-columns: repeat(4, 1fr); gap: 7px; margin: 10px 0 12px; }
+.abtn {
+  display: flex; flex-direction: column; align-items: center; gap: 4px;
+  padding: 9px 6px; border-radius: 13px; text-decoration: none;
+  border: 1px solid var(--line); background: var(--surface); color: var(--ink);
+  font-size: 12px; font-weight: 600;
+}
+.abtn.call { background: var(--accent-soft); color: var(--accent); border-color: transparent; }
+.abtn.wa { background: var(--wa-bg); color: var(--wa); border-color: transparent; }
+
+/* Skeletons & Toast */
+.skel {
+  height: 76px; border-radius: var(--radius); margin-bottom: 10px;
+  background: linear-gradient(90deg, var(--surface) 25%, var(--surface-2) 50%, var(--surface) 75%);
+  background-size: 200% 100%; animation: shimmer 1.25s infinite;
+  border: 1px solid var(--line);
+}
+.toast {
+  position: fixed; bottom: calc(94px + env(safe-area-inset-bottom));
+  inset-inline: 16px; margin: 0 auto; max-width: 420px;
+  background: var(--ink); color: var(--bg);
+  padding: 11px 16px; border-radius: 14px; z-index: 40;
+  text-align: center; font-size: 13.5px; font-weight: 600;
+  box-shadow: var(--shadow-lg); animation: fadeUp .2s ease;
+}
+.ltr { direction: ltr; unicode-bidi: embed; }
+
+@keyframes spin { to { transform: rotate(360deg); } }
+@keyframes pulse { 0%,100% { opacity: 1; } 50% { opacity: .35; } }
+@keyframes fadeUp { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+@keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+@keyframes slideUp { from { transform: translateY(36px); opacity: .7; } to { transform: none; opacity: 1; } }
+@keyframes shimmer { 0% { background-position: 200% 0; } 100% { background-position: -200% 0; } }
+
+@media (max-width: 420px) {
+  .filters { grid-template-columns: 1fr 1fr; }
+  .bar { grid-template-columns: 92px 1fr 30px; }
+  .action-bar { grid-template-columns: repeat(2, 1fr); }
+}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="top-in">
+    <div class="brand">
+      <div class="brand-dot" aria-hidden="true">
+        <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+      </div>
+      <div class="brand-txt">
+        <h1>پیگیری وندورها</h1>
+        <div class="sync-pill" id="sync-pill"><span class="dot"></span><span id="sync">آماده</span></div>
+      </div>
+    </div>
+    <button class="icon-btn" id="theme-btn" type="button" aria-label="تغییر تم" title="تغییر تم">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+    </button>
+    <button class="icon-btn" id="refresh" type="button" aria-label="همگام‌سازی" title="همگام‌سازی">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg>
+    </button>
+    <button class="icon-btn" id="settings-btn" type="button" aria-label="تنظیمات" title="تنظیمات تیم و شیت">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.604.852.997 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+    </button>
+  </div>
+</header>
+
+<main>
+  <div id="install-banner"></div>
+  <div id="banner"></div>
+  <section id="view-today" class="view"></section>
+  <section id="view-list" class="view" hidden></section>
+  <section id="view-add" class="view" hidden></section>
+  <section id="view-stats" class="view" hidden></section>
+</main>
+
+<nav class="tabs" aria-label="بخش‌ها">
+  <div class="tabs-in" role="tablist">
+    <button class="tab" role="tab" data-tab="today" aria-selected="true">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="3"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+      <span>امروز</span>
+      <span class="badge" id="badge-late" hidden></span>
+    </button>
+    <button class="tab" role="tab" data-tab="list" aria-selected="false">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+      <span>وندورها</span>
+    </button>
+    <button class="tab" role="tab" data-tab="add" aria-selected="false">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="9"/><line x1="12" y1="8" x2="12" y2="16"/><line x1="8" y1="12" x2="16" y2="12"/></svg>
+      <span>ثبت جدید</span>
+    </button>
+    <button class="tab" role="tab" data-tab="stats" aria-selected="false">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+      <span>آمار</span>
+    </button>
+  </div>
+</nav>
+
+<script>
+(function () {
+"use strict";
+
+const DEFAULT_TAB = "ثبت و پیگیری";
+const CLOSED = ["قرارداد بسته", "عدم تمایل"];
+const OPTS = {
+  status: ["سرنخ جدید", "نیازمند پیگیری", "در انتظار تصمیم", "در انتظار پرداخت", "در انتظار دمو", "قرارداد بسته", "عدم تمایل", "عدم پاسخ"],
+  prio: ["فورس", "متوسط", "عادی"],
+  type: ["فست فود", "رستوران", "کافه", "آبمیوه بستنی", "آش و حلیم", "طباخی", "کافه رستوران", "کترینگ / کبابی", "بین المللی/ خاص"],
+  touch: ["تلفنی", "حضوری"],
+  result: ["علاقه‌مند", "نیاز به بررسی", "مدیر در دسترس نبود", "درخواست تماس مجدد", "عدم تمایل", "آماده خرید"],
+  system: ["سیستم دارد", "سیستم ندارد", "نامشخص"],
+  pkg: ["Lite & Pos", "Plus", "Pro", "نامشخص"]
+};
+const HEAD = {
+  name: "نام مجموعه", type: "نوع مجموعه", touch: "نوع تاچ", city: "شهر", addr: "آدرس",
+  phone: "شماره تماس", manager: "نام مدیر", first: "تاریخ مراجعه اول", result: "نتیجه مراجعه",
+  need: "نیاز", system: "سیستم فعلی", pkg: "پکیج", obstacle: "اعتراض", status: "وضعیت پیگیری",
+  prio: "اولویت", next: "تاریخ پیگیری بعدی", last: "آخرین تاریخ پیگیری", action: "اقدام بعدی",
+  notes: "یادداشت", visits: "تعداد مراجعات", days: "روزهای گذشته", alert: "هشدار"
+};
+const REQUIRED = ["name", "city", "phone", "status", "prio", "next", "last", "action", "notes"];
+const STORE = { cfg: "vcrm_cfg_v2", cache: "vcrm_cache_v2", outbox: "vcrm_outbox_v2", theme: "vcrm_theme_v2" };
+
+const $ = (id) => document.getElementById(id);
+
+function loadJson(key, fallback) {
+  try { const v = localStorage.getItem(key); return v ? JSON.parse(v) : fallback; } catch { return fallback; }
+}
+function saveJson(key, val) {
+  try { localStorage.setItem(key, JSON.stringify(val)); } catch {}
+}
+
+const cfg = Object.assign({ apiUrl: "", token: "", repName: "", tab: DEFAULT_TAB, demo: false }, loadJson(STORE.cfg, {}));
+const state = {
+  rows: [], tabs: [DEFAULT_TAB], col: null, loaded: false, loading: false,
+  syncedAt: null, tab: "today", q: "", fCity: "", fStatus: "", fPrio: "",
+  onlyOpen: true, onlyForce: false, outbox: loadJson(STORE.outbox, [])
+};
+
+/* ---------- Theme ---------- */
+function applyTheme(t) {
+  if (t) document.documentElement.setAttribute("data-theme", t);
+  else document.documentElement.removeAttribute("data-theme");
+  saveJson(STORE.theme, t || "");
+}
+applyTheme(loadJson(STORE.theme, ""));
+$("theme-btn").addEventListener("click", () => {
+  const cur = document.documentElement.getAttribute("data-theme");
+  const isDark = cur === "dark" || (!cur && matchMedia("(prefers-color-scheme:dark)").matches);
+  applyTheme(isDark ? "light" : "dark");
+});
+
+/* ---------- Helpers ---------- */
+function norm(s) {
+  return String(s == null ? "" : s)
+    .replace(/[يى]/g, "ی").replace(/ك/g, "ک")
+    .replace(/[۰-۹]/g, (d) => "۰۱۲۳۴۵۶۷۸۹".indexOf(d))
+    .replace(/[٠-٩]/g, (d) => "٠١٢٣٤٥٦٧٨٩".indexOf(d))
+    .replace(/\u200c/g, " ").replace(/[\s\/]+/g, " ").trim().toLowerCase();
+}
+function normPhone(s) {
+  let d = norm(s).replace(/\D/g, "");
+  if (d.startsWith("0098")) d = d.slice(4);
+  else if (d.startsWith("98") && d.length > 10) d = d.slice(2);
+  if (d.startsWith("0")) d = d.slice(1);
+  return d;
+}
+function el(tag, attrs, ...kids) {
+  const e = document.createElement(tag);
+  if (attrs) for (const k in attrs) {
+    const v = attrs[k];
+    if (v == null || v === false) continue;
+    if (k === "class") e.className = v;
+    else if (k === "text") e.textContent = v;
+    else if (k.startsWith("on")) e.addEventListener(k.slice(2), v);
+    else if (v === true) e.setAttribute(k, "");
+    else e.setAttribute(k, v);
+  }
+  for (const c of kids.flat()) if (c != null && c !== false) e.append(c.nodeType ? c : document.createTextNode(c));
+  return e;
+}
+function dayNum(y, m, d) { return Math.round(Date.UTC(y, m - 1, d) / 864e5); }
+function todayNum() { const n = new Date(); return dayNum(n.getFullYear(), n.getMonth() + 1, n.getDate()); }
+function parseDate(s) {
+  const m = String(s || "").trim().match(/^(\d{4})[\/\-.](\d{1,2})[\/\-.](\d{1,2})$/);
+  return m ? dayNum(+m[1], +m[2], +m[3]) : null;
+}
+function fmtDate(n) {
+  if (n == null) return "";
+  const d = new Date(n * 864e5);
+  return d.getUTCFullYear() + "/" + String(d.getUTCMonth() + 1).padStart(2, "0") + "/" + String(d.getUTCDate()).padStart(2, "0");
+}
+function rel(d) {
+  if (d == null) return "بدون تاریخ";
+  if (d === 0) return "امروز";
+  if (d === 1) return "فردا";
+  if (d === -1) return "دیروز";
+  return d > 0 ? d + " روز دیگر" : (-d) + " روز پیش";
+}
+function shortStamp() {
+  const n = new Date();
+  return String(n.getDate()).padStart(2, "0") + "/" + String(n.getMonth() + 1).padStart(2, "0");
+}
+function bucket(r) {
+  if (CLOSED.includes(r.status)) return "closed";
+  if (r.nextN == null) return "none";
+  const d = r.nextN - todayNum();
+  return d < 0 ? "late" : d === 0 ? "today" : d <= 7 ? "soon" : "later";
+}
+function prioRank(p) { return p === "فورس" ? 0 : p === "متوسط" ? 1 : 2; }
+function toast(msg) {
+  const t = el("div", { class: "toast", role: "status", text: msg });
+  document.body.append(t);
+  setTimeout(() => t.remove(), 3100);
+}
+function showBanner(kind, msg, btnLabel, onClick) {
+  const b = $("banner");
+  b.replaceChildren();
+  if (!msg) return;
+  b.append(el("div", { class: "banner " + kind, role: kind === "err" ? "alert" : "status" },
+    el("span", { text: msg }),
+    btnLabel ? el("button", { class: "banner-btn", type: "button", onclick: onClick, text: btnLabel }) : null
+  ));
+}
+
+/* ---------- Calendar Reminder (.ics + Google Calendar) ---------- */
+function downloadIcs(title, dateIso, details) {
+  if (!dateIso) return;
+  const clean = dateIso.replaceAll("-", "");
+  const nextD = fmtDate(parseDate(dateIso) + 1).replaceAll("/", "");
+  const ics = [
+    "BEGIN:VCALENDAR",
+    "VERSION:2.0",
+    "PRODID:-//VendorFollowup//CRM//FA",
+    "BEGIN:VEVENT",
+    "DTSTART;VALUE=DATE:" + clean,
+    "DTEND;VALUE=DATE:" + nextD,
+    "SUMMARY:پیگیری: " + title,
+    "DESCRIPTION:" + String(details || "").replace(/\n/g, "\\n"),
+    "BEGIN:VALARM",
+    "TRIGGER:-PT0M",
+    "ACTION:DISPLAY",
+    "DESCRIPTION:یادآور پیگیری وندور",
+    "END:VALARM",
+    "END:VEVENT",
+    "END:VCALENDAR"
+  ].join("\r\n");
+  const blob = new Blob([ics], { type: "text/calendar;charset=utf-8" });
+  const url = URL.createObjectURL(blob);
+  const a = el("a", { href: url, download: "followup-" + clean + ".ics" });
+  document.body.append(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 2000);
+}
+function gcalUrl(title, dateIso, details) {
+  if (!dateIso) return "#";
+  const c1 = dateIso.replaceAll("-", "");
+  const c2 = fmtDate(parseDate(dateIso) + 1).replaceAll("/", "");
+  return "https://calendar.google.com/calendar/render?action=TEMPLATE&text=" +
+    encodeURIComponent("پیگیری: " + title) +
+    "&dates=" + c1 + "/" + c2 +
+    "&details=" + encodeURIComponent(details || "");
+}
+
+/* ---------- Demo Data (for instant preview before setup) ---------- */
+function getDemoValues() {
+  const t = todayNum();
+  return [
+    ["نام مجموعه", "نوع مجموعه", "نوع تاچ", "شهر", "آدرس", "شماره تماس", "نام مدیر", "تاریخ مراجعه اول", "نتیجه مراجعه", "نیاز", "سیستم فعلی", "پکیج", "اعتراض", "وضعیت پیگیری", "اولویت", "تاریخ پیگیری بعدی", "آخرین تاریخ پیگیری", "اقدام بعدی", "یادداشت"],
+    ["برگرلند مرکزی", "فست فود", "حضوری", "ساری", "بلوار خزر، نبش کوچه ۱۲", "09112548891", "آقای کریمی", fmtDate(t - 8), "علاقه‌مند", "اتصال سریع به اسنپ‌فود و گزارش فروش", "سیستم دارد", "Pro", "نگران انتقال منو", "در انتظار دمو", "فورس", fmtDate(t - 1), fmtDate(t - 3), "ارسال لینک دمو و تماس ساعت ۱۲", "18/12 تماس گرفتیم، مدیر خواست فردا دمو ببینه."],
+    ["کافه رُز", "کافه", "تلفنی", "بابل", "خیابان شریعتی", "09119983321", "خانم احمدی", fmtDate(t - 4), "نیاز به بررسی", "حسابداری ساده و فیش‌زن", "سیستم ندارد", "Plus", "قیمت اولیه", "نیازمند پیگیری", "فورس", fmtDate(t), fmtDate(t - 2), "ارسال پیش‌فاکتور پکیج Plus", "19/12 پیش‌فاکتور اولیه ارسال شد."],
+    ["چلوکبابی بهار", "کترینگ / کبابی", "حضوری", "آمل", "میدان ۱۷ شهریور", "09117762210", "آقای رضایی", fmtDate(t - 12), "آماده خرید", "مدیریت پیک و سفارش تلفنی", "سیستم دارد", "Lite & Pos", "ندارد", "در انتظار پرداخت", "متوسط", fmtDate(t + 2), fmtDate(t - 1), "پیگیری واریز پیش‌پرداخت", "20/12 قول واریز تا دو روز آینده دادند."],
+    ["پیتزا ایتالیا", "فست فود", "تلفنی", "قائم‌شهر", "خیابان ساری", "09113345567", "آقای نوری", fmtDate(t - 20), "علاقه‌مند", "یکپارچگی صندوق", "سیستم ندارد", "Pro", "ندارد", "قرارداد بسته", "عادی", "", fmtDate(t - 5), "تحویل و نصب", "16/12 قرارداد نهایی امضا شد."]
+  ];
+}
+
+/* ---------- API Layer + Offline Outbox ---------- */
+async function apiPost(payload) {
+  if (!cfg.apiUrl) throw new Error("آدرس وب‌اپ گوگل شیت تنظیم نشده است.");
+  const res = await fetch(cfg.apiUrl.trim(), {
+    method: "POST",
+    headers: { "Content-Type": "text/plain;charset=utf-8" },
+    body: JSON.stringify(Object.assign({ token: cfg.token, tab: cfg.tab || DEFAULT_TAB, repName: cfg.repName || "" }, payload))
+  });
+  const data = await res.json();
+  if (!data || !data.ok) throw new Error((data && data.error) || "خطا در ارتباط با گوگل شیت.");
+  return data;
+}
+
+function mapHeaders(head) {
+  const col = {};
+  const nh = head.map(norm);
+  for (const k in HEAD) {
+    const key = norm(HEAD[k]);
+    const i = nh.findIndex((h) => h.includes(key));
+    if (i >= 0) col[k] = i;
+  }
+  const miss = REQUIRED.filter((k) => col[k] == null);
+  if (miss.length) throw new Error("ستون‌های زیر در شیت پیدا نشد: " + miss.map((k) => HEAD[k]).join("، "));
+  return col;
+}
+
+function parseRows(values, col) {
+  const out = [];
+  for (let i = 1; i < values.length; i++) {
+    const v = values[i] || [];
+    const g = (k) => (col[k] == null ? "" : String(v[col[k]] == null ? "" : v[col[k]]).trim());
+    if (!g("name")) continue;
+    const r = { rowNum: i + 1 };
+    for (const k in HEAD) r[k] = g(k);
+    r.nextN = parseDate(r.next);
+    r.lastN = parseDate(r.last);
+    r.firstN = parseDate(r.first);
+    r.p = normPhone(r.phone);
+    out.push(r);
+  }
+  return out;
+}
+
+function saveOutbox() { saveJson(STORE.outbox, state.outbox); }
+
+async function flushOutbox() {
+  if (!state.outbox.length || !navigator.onLine || !cfg.apiUrl || cfg.demo) return 0;
+  let sent = 0;
+  const remaining = [];
+  for (const item of state.outbox) {
+    try {
+      await apiPost(item);
+      sent++;
+    } catch (e) {
+      remaining.push(item);
+    }
+  }
+  state.outbox = remaining;
+  saveOutbox();
+  if (sent) toast(sent + " تغییر آفلاین در شیت ثبت شد");
+  return sent;
+}
+
+async function load(silent) {
+  if (state.loading) return;
+  state.loading = true;
+  $("refresh").disabled = true;
+  $("refresh").classList.add("spin");
+  if (!state.loaded) render();
+
+  try {
+    if (!cfg.apiUrl) {
+      // Load cached or demo data so user can explore immediately
+      const demoVals = getDemoValues();
+      state.col = mapHeaders(demoVals[0]);
+      state.rows = parseRows(demoVals, state.col);
+      state.loaded = true;
+      state.syncedAt = new Date();
+      showBanner("info", "حالت پیش‌نمایش فعال است. برای اتصال به شیت واقعی، تنظیمات را وارد کنید.", "تنظیم اتصال", openSettings);
+      return;
+    }
+
+    if (navigator.onLine) {
+      await flushOutbox();
+      const data = await apiPost({ action: "list" });
+      if (!data.values || !data.values.length) throw new Error("شیت خالی است.");
+      state.col = mapHeaders(data.values[0]);
+      state.rows = parseRows(data.values, state.col);
+      if (Array.isArray(data.tabs) && data.tabs.length) state.tabs = data.tabs;
+      state.loaded = true;
+      state.syncedAt = new Date();
+      saveJson(STORE.cache, { values: data.values, tabs: state.tabs, at: state.syncedAt.toISOString(), tab: cfg.tab });
+      showBanner("", null);
+    } else {
+      throw new Error("OFFLINE");
+    }
+  } catch (e) {
+    const cached = loadJson(STORE.cache, null);
+    if (cached && cached.values && cached.values.length) {
+      state.col = mapHeaders(cached.values[0]);
+      state.rows = parseRows(cached.values, state.col);
+      if (cached.tabs) state.tabs = cached.tabs;
+      state.loaded = true;
+      state.syncedAt = cached.at ? new Date(cached.at) : null;
+      showBanner("warn", e.message === "OFFLINE"
+        ? "آفلاین هستید — نمایش آخرین نسخه ذخیره‌شده. تغییرات شما در صف ذخیره می‌شوند."
+        : "خطا در اتصال (" + e.message + ") — نمایش نسخه ذخیره‌شده.");
+    } else {
+      showBanner("err", e && e.message ? e.message : "خواندن شیت ناموفق بود.", "تنظیمات", openSettings);
+    }
+  } finally {
+    state.loading = false;
+    $("refresh").disabled = false;
+    $("refresh").classList.remove("spin");
+    render();
+  }
+}
+
+/* ---------- Rendering ---------- */
+function updateSyncUI() {
+  const pill = $("sync-pill");
+  const txt = $("sync");
+  pill.className = "sync-pill";
+  if (!navigator.onLine) {
+    pill.classList.add("offline");
+    txt.textContent = "آفلاین" + (state.outbox.length ? " (" + state.outbox.length + " در صف)" : "");
+  } else if (state.outbox.length) {
+    pill.classList.add("pending");
+    txt.textContent = state.outbox.length + " تغییر در صف همگام‌سازی";
+  } else if (!cfg.apiUrl) {
+    txt.textContent = "حالت دمو";
+  } else if (state.syncedAt) {
+    txt.textContent = "همگام " + state.syncedAt.toLocaleTimeString("fa-IR", { hour: "2-digit", minute: "2-digit" });
+  } else {
+    txt.textContent = "آماده";
+  }
+}
+
+function render() {
+  updateSyncUI();
+  const late = state.rows.filter((r) => bucket(r) === "late").length;
+  const bd = $("badge-late");
+  bd.hidden = !late;
+  bd.textContent = late;
+
+  for (const t of document.querySelectorAll(".tab")) t.setAttribute("aria-selected", String(t.dataset.tab === state.tab));
+  for (const v of document.querySelectorAll(".view")) v.hidden = v.id !== "view-" + state.tab;
+
+  if (!state.loaded && state.tab !== "add") {
+    const v = $("view-" + state.tab);
+    v.replaceChildren(
+      state.loading
+        ? el("div", null, el("div", { class: "skel" }), el("div", { class: "skel" }), el("div", { class: "skel" }))
+        : el("p", { class: "empty", text: "داده‌ای بارگذاری نشده است." })
+    );
+    return;
+  }
+  ({ today: renderToday, list: renderList, add: renderAdd, stats: renderStats })[state.tab]();
+}
+
+function pillPrio(p) {
+  return el("span", { class: "pill " + (p === "فورس" ? "p-force" : p === "متوسط" ? "p-mid" : ""), text: p || "بدون اولویت" });
+}
+
+function vendorCard(r) {
+  const b = bucket(r);
+  const d = r.nextN == null ? null : r.nextN - todayNum();
+  const stop = (e) => e.stopPropagation();
+
+  const quickBar = r.p ? el("div", { class: "card-foot" },
+    el("span", { class: "pill " + (CLOSED.includes(r.status) ? "s-closed" : ""), text: r.status || "بدون وضعیت" }),
+    el("div", { class: "quick-acts" },
+      el("a", { class: "qbtn call", href: "tel:0" + r.p, onclick: stop }, "تماس"),
+      el("a", { class: "qbtn wa", href: "https://wa.me/98" + r.p, target: "_blank", rel: "noopener", onclick: stop }, "واتساپ")
+    )
+  ) : null;
+
+  return el("div", { class: "card " + b, role: "button", tabindex: "0", onclick: () => openDetail(r.rowNum), onkeydown: (e) => { if (e.key === "Enter") openDetail(r.rowNum); } },
+    el("div", { class: "card-top" },
+      el("span", { class: "card-name", text: r.name }),
+      pillPrio(r.prio),
+      el("span", { class: "when " + b, text: b === "closed" ? r.status : rel(d) })
+    ),
+    el("div", { class: "card-meta", text: [r.city, r.type, r.manager].filter(Boolean).join(" · ") }),
+    r.action ? el("div", { class: "card-act", text: "↳ " + r.action }) : null,
+    quickBar
+  );
+}
+
+function section(title, sub, rows) {
+  return el("div", null,
+    el("div", { class: "sec" }, el("h2", { text: title }), el("small", { text: sub })),
+    el("div", { class: "cards" }, rows.map(vendorCard))
+  );
+}
+
+function renderToday() {
+  const v = $("view-today");
+  v.replaceChildren();
+  const g = { late: [], today: [], soon: [], later: [], none: [] };
+  for (const r of state.rows) { const b = bucket(r); if (g[b]) g[b].push(r); }
+  const byDate = (a, b) => (a.nextN - b.nextN) || (prioRank(a.prio) - prioRank(b.prio));
+  g.late.sort(byDate);
+  g.today.sort((a, b) => prioRank(a.prio) - prioRank(b.prio));
+  g.soon.sort(byDate);
+  g.later.sort(byDate);
+
+  v.append(el("div", { class: "tiles" },
+    el("div", { class: "tile late" }, el("b", { text: g.late.length }), el("span", { text: "عقب‌افتاده" })),
+    el("div", { class: "tile today" }, el("b", { text: g.today.length }), el("span", { text: "امروز" })),
+    el("div", { class: "tile soon" }, el("b", { text: g.soon.length }), el("span", { text: "۷ روز آینده" }))
+  ));
+
+  if (g.late.length) v.append(section("عقب‌افتاده", g.late.length + " مورد نیازمند تماس فوری", g.late));
+  if (g.today.length) v.append(section("امروز", "اولویت فورس در بالا", g.today));
+  if (g.soon.length) v.append(section("نزدیک به پیگیری", "تا ۷ روز آینده", g.soon));
+  if (!g.late.length && !g.today.length && !g.soon.length) {
+    v.append(el("p", { class: "empty", text: "پیگیری فوری یا نزدیکی برای امروز ثبت نشده است." }));
+  }
+  if (g.later.length) {
+    v.append(el("details", { class: "fold" },
+      el("summary", { text: "پیگیری‌های بعدی (" + g.later.length + ")" }),
+      el("div", { class: "cards" }, g.later.map(vendorCard))
+    ));
+  }
+  if (g.none.length) {
+    v.append(el("details", { class: "fold" },
+      el("summary", { text: "بدون تاریخ پیگیری (" + g.none.length + ")" }),
+      el("div", { class: "cards" }, g.none.map(vendorCard))
+    ));
+  }
+}
+
+function optionsEl(list, sel, blank) {
+  const s = [];
+  if (blank != null) s.push(el("option", { value: "", text: blank }));
+  for (const o of list) s.push(el("option", { value: o, text: o, selected: o === sel }));
+  return s;
+}
+
+function renderList() {
+  const v = $("view-list");
+  const cities = [...new Set(state.rows.map((r) => r.city).filter(Boolean))].sort((a, b) => a.localeCompare(b, "fa"));
+  if (!v.querySelector(".filters")) {
+    v.append(
+      el("div", { class: "filters" },
+        el("div", { class: "field search" }, el("label", { for: "f-q", text: "جستجو (نام، شماره، مدیر، شهر)" }),
+          el("input", { type: "search", id: "f-q", placeholder: "مثلاً برگرلند یا 0911...", value: state.q, oninput: (e) => { state.q = e.target.value; renderListBody(); } })),
+        el("div", { class: "field" }, el("label", { for: "f-city", text: "شهر" }),
+          el("select", { id: "f-city", onchange: (e) => { state.fCity = e.target.value; renderListBody(); } })),
+        el("div", { class: "field" }, el("label", { for: "f-status", text: "وضعیت" }),
+          el("select", { id: "f-status", onchange: (e) => { state.fStatus = e.target.value; renderListBody(); } }, optionsEl(OPTS.status, state.fStatus, "همه"))),
+        el("div", { class: "field" }, el("label", { for: "f-prio", text: "اولویت" }),
+          el("select", { id: "f-prio", onchange: (e) => { state.fPrio = e.target.value; renderListBody(); } }, optionsEl(OPTS.prio, state.fPrio, "همه")))
+      ),
+      el("div", { class: "chips", style: "margin-bottom:8px" },
+        el("button", { class: "chip", type: "button", "aria-pressed": String(state.onlyOpen), onclick: (e) => { state.onlyOpen = !state.onlyOpen; e.currentTarget.setAttribute("aria-pressed", String(state.onlyOpen)); renderListBody(); } }, "فقط پرونده‌های باز"),
+        el("button", { class: "chip", type: "button", "aria-pressed": String(state.onlyForce), onclick: (e) => { state.onlyForce = !state.onlyForce; e.currentTarget.setAttribute("aria-pressed", String(state.onlyForce)); renderListBody(); } }, "فقط فورس")
+      ),
+      el("div", { class: "count", id: "list-count" }),
+      el("div", { class: "cards", id: "list-body" })
+    );
+  }
+  // Always refresh city dropdown so newly added cities appear immediately
+  const citySel = $("f-city");
+  if (citySel) citySel.replaceChildren(...optionsEl(cities, state.fCity, "همه"));
+  const qEl = $("f-q");
+  if (qEl && qEl.value !== state.q) qEl.value = state.q;
+  renderListBody();
+}
+
+function renderListBody() {
+  const q = norm(state.q), qp = normPhone(state.q);
+  let rows = state.rows.filter((r) =>
+    (!state.fCity || r.city === state.fCity) &&
+    (!state.fStatus || r.status === state.fStatus) &&
+    (!state.fPrio || r.prio === state.fPrio) &&
+    (!state.onlyOpen || !CLOSED.includes(r.status)) &&
+    (!state.onlyForce || r.prio === "فورس")
+  );
+  if (q) rows = rows.filter((r) => norm(r.name + " " + r.manager + " " + r.city + " " + r.addr).includes(q) || (qp.length >= 4 && r.p.includes(qp)));
+  rows.sort((a, b) => (a.city || "~").localeCompare(b.city || "~", "fa") || a.name.localeCompare(b.name, "fa"));
+  const body = $("list-body");
+  if (!body) return;
+  body.replaceChildren(...(rows.length ? rows.map(vendorCard) : [el("p", { class: "empty", text: "موردی با این فیلترها پیدا نشد." })]));
+  $("list-count").textContent = rows.length + " وندور";
+}
+
+function renderStats() {
+  const v = $("view-stats");
+  v.replaceChildren();
+  const rows = state.rows;
+  const open = rows.filter((r) => !CLOSED.includes(r.status));
+  const won = rows.filter((r) => r.status === "قرارداد بسته").length;
+  const conv = rows.length ? Math.round((won / rows.length) * 100) : 0;
+
+  const count = (arr, key) => {
+    const m = new Map();
+    for (const r of arr) { const k = r[key] || "نامشخص"; m.set(k, (m.get(k) || 0) + 1); }
+    return [...m.entries()].sort((a, b) => b[1] - a[1]);
+  };
+  const barPanel = (title, entries) => {
+    const max = Math.max(1, ...entries.map((e) => e[1]));
+    return el("div", { class: "panel" },
+      el("h2", { text: title }),
+      entries.map(([k, n]) => el("div", { class: "bar" },
+        el("span", { text: k }),
+        el("div", { class: "track" }, el("i", { style: "width:" + Math.round((n / max) * 100) + "%" })),
+        el("b", { text: n })
+      ))
+    );
+  };
+
+  v.append(
+    el("div", { class: "tiles" },
+      el("div", { class: "tile" }, el("b", { text: rows.length }), el("span", { text: "کل وندورها" })),
+      el("div", { class: "tile soon" }, el("b", { text: open.length }), el("span", { text: "پرونده باز" })),
+      el("div", { class: "tile ok" }, el("b", { text: won }), el("span", { text: "قرارداد بسته" }))
+    ),
+    el("div", { class: "panel" },
+      el("div", { class: "conv-box" }, el("strong", { text: "نرخ تبدیل به قرارداد" }), el("b", { text: conv + "٪" })),
+      el("div", { class: "conv-track" }, el("div", { class: "conv-fill", style: "width:" + conv + "%" }))
+    ),
+    barPanel("بر اساس وضعیت", count(rows, "status")),
+    barPanel("بر اساس شهر", count(rows, "city")),
+    barPanel("بر اساس اولویت (پرونده‌های باز)", count(open, "prio")),
+    barPanel("بر اساس پکیج (پرونده‌های باز)", count(open, "pkg"))
+  );
+}
+
+/* ---------- Vendor Detail Sheet ---------- */
+function closeSheet() { const s = document.querySelector(".scrim"); if (s) s.remove(); }
+function dt(label, val, wide) { return el("div", { class: wide ? "wide" : null }, el("dt", { text: label }), el("dd", {}, val || "—")); }
+
+function openDetail(rowNum) {
+  const r = state.rows.find((x) => x.rowNum === rowNum);
+  if (!r) return;
+  closeSheet();
+
+  const nextInput = el("input", { type: "date", id: "u-next", value: r.nextN != null ? fmtDate(r.nextN).replaceAll("/", "-") : "" });
+  const quick = [["فردا", 1], ["۳ روز", 3], ["۱ هفته", 7], ["۲ هفته", 14], ["۱ ماه", 30], ["۲ ماه", 60]];
+  const chips = el("div", { class: "chips" }, quick.map(([t, d]) =>
+    el("button", { class: "chip", type: "button", onclick: () => { nextInput.value = fmtDate(todayNum() + d).replaceAll("/", "-"); } }, t)
+  ));
+  const status = el("select", { id: "u-status" }, optionsEl(OPTS.status, r.status));
+  const prio = el("select", { id: "u-prio" }, optionsEl(OPTS.prio, r.prio));
+  const note = el("textarea", { id: "u-note", placeholder: "نتیجه تماس یا مراجعه... (تاریخ و نام شما خودکار ثبت می‌شود)" });
+  const action = el("input", { type: "text", id: "u-action", value: r.action });
+  const calCheck = el("input", { type: "checkbox", id: "u-cal" });
+  const save = el("button", { class: "btn", type: "button" }, "ذخیره پیگیری");
+
+  const actionBar = r.p ? el("div", { class: "action-bar" },
+    el("a", { class: "abtn call", href: "tel:0" + r.p }, "تماس تلفنی"),
+    el("a", { class: "abtn wa", href: "https://wa.me/98" + r.p, target: "_blank", rel: "noopener" }, "واتساپ"),
+    el("a", { class: "abtn", href: "sms:0" + r.p }, "پیامک"),
+    el("button", { class: "abtn", type: "button", onclick: async () => { try { await navigator.clipboard.writeText("0" + r.p); toast("شماره کپی شد: 0" + r.p); } catch { toast("کپی ممکن نشد"); } } }, "کپی شماره")
+  ) : null;
+
+  save.addEventListener("click", async () => {
+    save.disabled = true; save.textContent = "در حال ذخیره…";
+    const payload = {
+      action: "update",
+      rowNum: r.rowNum,
+      matchName: r.name,
+      matchPhone: r.p,
+      status: status.value,
+      prio: prio.value,
+      nextVal: nextInput.value,
+      nextAction: action.value.trim(),
+      note: note.value.trim()
+    };
+
+    try {
+      if (!cfg.apiUrl) {
+        applyLocalUpdate(r, payload);
+        toast("در حالت دمو ذخیره شد");
+      } else if (!navigator.onLine) {
+        state.outbox.push(payload); saveOutbox();
+        applyLocalUpdate(r, payload);
+        toast("آفلاین ذخیره شد — پس از اتصال همگام می‌شود");
+      } else {
+        await apiPost(payload);
+        toast("در گوگل شیت ذخیره شد");
+      }
+      if (calCheck.checked && nextInput.value) {
+        downloadIcs(r.name, nextInput.value, (action.value.trim() || "") + (note.value.trim() ? "\n" + note.value.trim() : ""));
+      }
+      closeSheet();
+      if (cfg.apiUrl && navigator.onLine) await load(true); else render();
+    } catch (e) {
+      if (!navigator.onLine) {
+        state.outbox.push(payload); saveOutbox();
+        applyLocalUpdate(r, payload);
+        closeSheet(); render();
+        toast("در صف آفلاین ذخیره شد");
+      } else {
+        toast(e && e.message ? e.message : "ذخیره ناموفق بود");
+        save.disabled = false; save.textContent = "ذخیره پیگیری";
+      }
+    }
+  });
+
+  const gcalBtn = el("button", {
+    class: "btn ghost", type: "button", style: "margin-top:8px",
+    onclick: () => {
+      const dVal = nextInput.value || (r.nextN != null ? fmtDate(r.nextN).replaceAll("/", "-") : "");
+      if (!dVal) { toast("ابتدا تاریخ پیگیری بعدی را انتخاب کنید"); return; }
+      window.open(gcalUrl(r.name, dVal, action.value.trim() || r.action), "_blank", "noopener");
+    }
+  }, "افزودن یادآور به Google Calendar");
+
+  const sheet = el("div", { class: "sheet", role: "dialog", "aria-modal": "true", "aria-label": r.name },
+    el("div", { class: "sheet-handle" }),
+    el("div", { class: "sheet-head" },
+      el("h2", { text: r.name }),
+      el("button", { class: "icon-btn", type: "button", onclick: closeSheet, "aria-label": "بستن" }, "✕")
+    ),
+    el("div", { class: "card-top", style: "margin-bottom:8px" },
+      pillPrio(r.prio),
+      el("span", { class: "pill " + (CLOSED.includes(r.status) ? "s-closed" : ""), text: r.status || "بدون وضعیت" }),
+      el("span", { class: "pill", text: "پیگیری: " + (r.nextN != null ? fmtDate(r.nextN) + " (" + rel(r.nextN - todayNum()) + ")" : "ثبت نشده") })
+    ),
+    actionBar,
+    el("dl", { class: "kv" },
+      dt("شماره تماس", r.p ? el("span", { class: "ltr", text: "0" + r.p }) : "—"),
+      dt("مدیر", r.manager), dt("شهر", r.city), dt("نوع مجموعه", r.type),
+      dt("آدرس", r.addr, true), dt("پکیج", r.pkg), dt("سیستم فعلی", r.system),
+      dt("اولین مراجعه", fmtDate(r.firstN)), dt("آخرین پیگیری", fmtDate(r.lastN)),
+      dt("نتیجه مراجعه اول", r.result), dt("مانع خرید", r.obstacle),
+      dt("نیاز مجموعه", r.need, true), dt("اقدام بعدی", r.action, true)
+    ),
+    el("h3", { style: "font-size:14px;margin:10px 0 5px", text: "تاریخچه یادداشت‌ها" }),
+    el("div", { class: "notes", text: r.notes || "یادداشتی ثبت نشده است." }),
+    el("h3", { style: "font-size:14px;margin:16px 0 8px", text: "ثبت پیگیری جدید" }),
+    el("div", { class: "form-grid" },
+      el("div", { class: "field wide" }, el("label", { for: "u-note", text: "یادداشت جدید" }), note),
+      el("div", { class: "field" }, el("label", { for: "u-status", text: "وضعیت" }), status),
+      el("div", { class: "field" }, el("label", { for: "u-prio", text: "اولویت" }), prio),
+      el("div", { class: "field wide" }, el("label", { for: "u-next", text: "تاریخ پیگیری بعدی" }), nextInput, chips),
+      el("div", { class: "field wide" }, el("label", { for: "u-action", text: "اقدام بعدی" }), action),
+      el("label", { class: "check-row wide" }, calCheck, el("span", { text: "دانلود فایل یادآور تقویم (.ics) برای آیفون و اندروید پس از ذخیره" })),
+      el("div", { class: "wide" }, save, gcalBtn)
+    )
+  );
+  const scrim = el("div", { class: "scrim", onclick: (e) => { if (e.target === scrim) closeSheet(); } }, sheet);
+  document.body.append(scrim);
+}
+
+function applyLocalUpdate(r, p) {
+  r.status = p.status; r.prio = p.prio; r.action = p.nextAction;
+  if (p.nextVal) { r.nextN = parseDate(p.nextVal); r.next = fmtDate(r.nextN); }
+  r.lastN = todayNum(); r.last = fmtDate(r.lastN);
+  if (p.note) {
+    const tag = cfg.repName ? (" [" + cfg.repName + "]") : "";
+    r.notes = (r.notes ? r.notes + "\n" : "") + shortStamp() + tag + " " + p.note;
+  }
+}
+
+/* ---------- Add New Vendor ---------- */
+let addState = null;
+function renderAdd() {
+  const v = $("view-add");
+  if (v.firstChild && !addState) return;
+  v.replaceChildren();
+  const f = (id, label, node, wide) => el("div", { class: "field" + (wide ? " wide" : "") }, el("label", { for: id, text: label }), node);
+  const sel = (id, list, def, blank) => el("select", { id }, optionsEl(list, def, blank));
+  const todayIso = fmtDate(todayNum()).replaceAll("/", "-");
+  const msg = el("div", { id: "add-msg" });
+  const calCheck = el("input", { type: "checkbox", id: "a-cal" });
+  const btn = el("button", { class: "btn", type: "button" }, "افزودن به گوگل شیت");
+
+  const form = el("div", { class: "panel" },
+    el("h2", { text: "ثبت وندور جدید" }),
+    el("div", { class: "form-grid" },
+      f("a-name", "نام مجموعه *", el("input", { type: "text", id: "a-name", placeholder: "مثلاً رستوران سنتی بهار" }), true),
+      f("a-type", "نوع مجموعه", sel("a-type", OPTS.type, "", "انتخاب")),
+      f("a-touch", "نوع تاچ", sel("a-touch", OPTS.touch, "تلفنی")),
+      f("a-city", "شهر *", el("input", { type: "text", id: "a-city", list: "city-list" })),
+      f("a-phone", "شماره تماس", el("input", { type: "tel", id: "a-phone", class: "ltr", placeholder: "0912..." })),
+      f("a-addr", "آدرس", el("input", { type: "text", id: "a-addr" }), true),
+      f("a-manager", "نام مدیر", el("input", { type: "text", id: "a-manager" })),
+      f("a-first", "تاریخ مراجعه اول", el("input", { type: "date", id: "a-first", value: todayIso })),
+      f("a-result", "نتیجه مراجعه اول", sel("a-result", OPTS.result, "", "انتخاب")),
+      f("a-pkg", "پکیج موردعلاقه", sel("a-pkg", OPTS.pkg, "نامشخص")),
+      f("a-system", "سیستم فعلی", sel("a-system", OPTS.system, "نامشخص")),
+      f("a-prio", "اولویت", sel("a-prio", OPTS.prio, "عادی")),
+      f("a-status", "وضعیت", sel("a-status", OPTS.status, "سرنخ جدید")),
+      f("a-next", "پیگیری بعدی", el("input", { type: "date", id: "a-next" })),
+      f("a-action", "اقدام بعدی", el("input", { type: "text", id: "a-action" }), true),
+      f("a-note", "یادداشت", el("textarea", { id: "a-note" }), true),
+      el("label", { class: "check-row wide" }, calCheck, el("span", { text: "ساخت یادآور تقویم (.ics) در صورت ثبت تاریخ پیگیری بعدی" })),
+      el("div", { class: "wide" }, msg, btn)
+    ),
+    el("datalist", { id: "city-list" }, [...new Set(state.rows.map((r) => r.city).filter(Boolean))].map((c) => el("option", { value: c })))
+  );
+  v.append(form);
+  addState = { confirmed: false };
+  form.addEventListener("input", () => { addState.confirmed = false; btn.textContent = "افزودن به گوگل شیت"; msg.replaceChildren(); });
+  btn.addEventListener("click", () => submitAdd(btn, msg, calCheck));
+}
+
+const gv = (id) => { const e = $(id); return e ? e.value.trim() : ""; };
+
+async function submitAdd(btn, msg, calCheck) {
+  msg.replaceChildren();
+  const name = gv("a-name"), city = gv("a-city");
+  if (!name || !city) { msg.append(el("div", { class: "banner warn", text: "نام مجموعه و شهر الزامی است." })); return; }
+  const p = normPhone(gv("a-phone"));
+
+  if (!addState.confirmed) {
+    const dupPhone = p && state.rows.find((r) => r.p === p);
+    const nn = norm(name);
+    const dupName = state.rows.find((r) => norm(r.name) === nn);
+    const similar = !dupName && state.rows.find((r) => { const x = norm(r.name); return x && (x.includes(nn) || nn.includes(x)); });
+    const hit = dupPhone || dupName || similar;
+    if (hit) {
+      const why = dupPhone ? "همین شماره" : dupName ? "همین نام" : "نام مشابه";
+      msg.append(el("div", { class: "banner warn", text: "«" + hit.name + "» (" + (hit.city || "بدون شهر") + ") با " + why + " در شیت هست. اگر جداست دوباره دکمه را بزنید." }));
+      addState.confirmed = true; btn.textContent = "وندور جداست، اضافه کن";
+      return;
+    }
+  }
+
+  btn.disabled = true; btn.textContent = "در حال ذخیره…";
+  const fields = {
+    name, type: gv("a-type"), touch: gv("a-touch"), city, addr: gv("a-addr"),
+    phone: p, manager: gv("a-manager"), first: gv("a-first"), result: gv("a-result"),
+    system: gv("a-system"), pkg: gv("a-pkg"), status: gv("a-status"), prio: gv("a-prio"),
+    next: gv("a-next"), action: gv("a-action"), note: gv("a-note")
+  };
+  const payload = { action: "add", force: !!addState.confirmed, fields };
+
+  try {
+    if (!cfg.apiUrl) {
+      pushLocalNew(fields);
+      toast("در حالت دمو اضافه شد");
+    } else if (!navigator.onLine) {
+      state.outbox.push(payload); saveOutbox();
+      pushLocalNew(fields);
+      toast("آفلاین ثبت شد — پس از اتصال همگام می‌شود");
+    } else {
+      await apiPost(payload);
+      toast("وندور جدید به شیت اضافه شد");
+    }
+    if (calCheck.checked && fields.next) downloadIcs(fields.name, fields.next, fields.action || fields.note);
+    addState = null; $("view-add").replaceChildren();
+    if (cfg.apiUrl && navigator.onLine) await load(true);
+    state.tab = "list"; state.q = name; render();
+  } catch (e) {
+    msg.append(el("div", { class: "banner err", text: e && e.message ? e.message : "ذخیره ناموفق بود." }));
+    btn.disabled = false; btn.textContent = "افزودن به گوگل شیت";
+  }
+}
+
+function pushLocalNew(f) {
+  const tag = cfg.repName ? (" [" + cfg.repName + "]") : "";
+  state.rows.push({
+    rowNum: state.rows.length + 2,
+    name: f.name, type: f.type, touch: f.touch, city: f.city, addr: f.addr,
+    phone: f.phone, p: normPhone(f.phone), manager: f.manager,
+    first: f.first, firstN: parseDate(f.first), result: f.result,
+    system: f.system, pkg: f.pkg, status: f.status, prio: f.prio,
+    next: f.next, nextN: parseDate(f.next), last: "", lastN: null,
+    action: f.action, notes: f.note ? (shortStamp() + tag + " " + f.note) : ""
+  });
+}
+
+/* ---------- Settings Sheet (Multi-User Team Config) ---------- */
+function openSettings() {
+  closeSheet();
+  const repIn = el("input", { type: "text", id: "s-rep", value: cfg.repName, placeholder: "مثلاً معصومه یا حسام" });
+  const urlIn = el("input", { type: "url", id: "s-url", class: "ltr", value: cfg.apiUrl, placeholder: "https://script.google.com/macros/s/.../exec" });
+  const tokIn = el("input", { type: "password", id: "s-tok", class: "ltr", value: cfg.token, placeholder: "توکن دسترسی تیم" });
+  const tabIn = el("select", { id: "s-tab" }, optionsEl(state.tabs.includes(cfg.tab) ? state.tabs : [cfg.tab, ...state.tabs], cfg.tab));
+  const saveBtn = el("button", { class: "btn", type: "button" }, "ذخیره و اتصال به شیت");
+
+  saveBtn.addEventListener("click", () => {
+    cfg.repName = repIn.value.trim();
+    cfg.apiUrl = urlIn.value.trim();
+    cfg.token = tokIn.value.trim();
+    cfg.tab = tabIn.value || DEFAULT_TAB;
+    saveJson(STORE.cfg, cfg);
+    closeSheet();
+    toast("تنظیمات ذخیره شد");
+    load();
+  });
+
+  const sheet = el("div", { class: "sheet", role: "dialog", "aria-modal": "true", "aria-label": "تنظیمات" },
+    el("div", { class: "sheet-handle" }),
+    el("div", { class: "sheet-head" },
+      el("h2", { text: "تنظیمات اتصال و تیم" }),
+      el("button", { class: "icon-btn", type: "button", onclick: closeSheet }, "✕")
+    ),
+    el("div", { class: "form-grid" },
+      el("div", { class: "field wide" }, el("label", { for: "s-rep", text: "نام شما (در یادداشت‌ها کنار تاریخ ثبت می‌شود)" }), repIn),
+      el("div", { class: "field wide" }, el("label", { for: "s-url", text: "آدرس وب‌اپ Google Apps Script" }), urlIn),
+      el("div", { class: "field wide" }, el("label", { for: "s-tok", text: "توکن امنیتی (API_TOKEN)" }), tokIn),
+      el("div", { class: "field wide" }, el("label", { for: "s-tab", text: "تب فعال در شیت (پیش‌فرض: ثبت و پیگیری)" }), tabIn),
+      el("div", { class: "wide" }, saveBtn)
+    )
+  );
+  const scrim = el("div", { class: "scrim", onclick: (e) => { if (e.target === scrim) closeSheet(); } }, sheet);
+  document.body.append(scrim);
+}
+
+/* ---------- iOS & Android Install Prompts ---------- */
+function setupInstallUI() {
+  const box = $("install-banner");
+  const isStandalone = window.matchMedia("(display-mode: standalone)").matches || window.navigator.standalone === true;
+  if (isStandalone) return;
+
+  // iOS Safari Add to Home Screen guide
+  const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) && !window.MSStream;
+  if (isIOS && !localStorage.getItem("vcrm_ios_dismiss")) {
+    box.append(el("div", { class: "banner info" },
+      el("span", { text: "نصب روی آیفون: دکمه Share (اشتراک‌گذاری) را بزنید و Add to Home Screen را انتخاب کنید." }),
+      el("button", { class: "banner-btn", type: "button", onclick: () => { localStorage.setItem("vcrm_ios_dismiss", "1"); box.replaceChildren(); } }, "باشه")
+    ));
+  }
+
+  // Android / Chrome PWA Install Prompt
+  window.addEventListener("beforeinstallprompt", (e) => {
+    e.preventDefault();
+    const deferred = e;
+    box.replaceChildren(el("div", { class: "banner info" },
+      el("span", { text: "نسخه وب‌اپ آماده نصب روی صفحه اصلی گوشی شماست." }),
+      el("button", { class: "banner-btn", type: "button", onclick: async () => { deferred.prompt(); await deferred.userChoice; box.replaceChildren(); } }, "نصب اپ")
+    ));
+  });
+}
+
+/* ---------- Wiring & Service Worker ---------- */
+for (const t of document.querySelectorAll(".tab")) {
+  t.addEventListener("click", () => { state.tab = t.dataset.tab; render(); window.scrollTo({ top: 0, behavior: "smooth" }); });
+}
+$("refresh").addEventListener("click", () => load());
+$("settings-btn").addEventListener("click", openSettings);
+window.addEventListener("online", () => { updateSyncUI(); load(true); });
+window.addEventListener("offline", updateSyncUI);
+document.addEventListener("visibilitychange", () => {
+  if (!document.hidden && state.syncedAt && Date.now() - state.syncedAt > 90000 && !document.querySelector(".scrim")) load(true);
+});
+addEventListener("keydown", (e) => { if (e.key === "Escape") closeSheet(); });
+
+if ("serviceWorker" in navigator && location.protocol.startsWith("http")) {
+  navigator.serviceWorker.register("./sw.js").catch(() => {});
+}
+
+setupInstallUI();
+render();
+load();
+})();
+</script>
+</body>
+</html>
